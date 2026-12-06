@@ -54,4 +54,22 @@ void main() {
       await tempDir.delete(recursive: true);
     },
   );
+
+  test('FinanceStore guarda y elimina presupuestos mensuales', () async {
+    final tempDir = await Directory.systemTemp.createTemp('hive_budget_test_');
+    Hive.init(tempDir.path);
+
+    final mBox = await Hive.openBox(FinanceStore.movementsBoxName);
+    final sBox = await Hive.openBox(FinanceStore.settingsBoxName);
+    final store = FinanceStore(movementsBox: mBox, settingsBox: sBox);
+
+    await store.setBudgetCents(2026, 12, 125050);
+    expect(store.getBudgetCents(2026, 12), 125050);
+
+    await store.setBudgetCents(2026, 12, null);
+    expect(store.getBudgetCents(2026, 12), isNull);
+
+    await Hive.close();
+    await tempDir.delete(recursive: true);
+  });
 }

@@ -1,6 +1,6 @@
 {
-    "name": "final_proyect",
-    "short_name": "final_proyect",
+    "name": "Banco Guzman Movil",
+    "short_name": "Banco Guzman Movil",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

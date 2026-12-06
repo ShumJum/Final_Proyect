@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+
 import 'domain.dart';
 import 'movement_form.dart';
 import 'store.dart';
@@ -15,10 +16,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   int _tabIndex = 0;
-  DateTime _selectedMonth = DateTime(
-    DateTime.now().year,
-    DateTime.now().month,
-  );
+  DateTime _selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
 
   // Estado temporal del historial
   String _searchQuery = '';
@@ -129,6 +127,7 @@ class _HomePageState extends State<HomePage> {
           : '',
     );
     String? errorText;
+    bool saving = false;
 
     await showDialog<void>(
       context: context,
@@ -152,6 +151,8 @@ class _HomePageState extends State<HomePage> {
             ),
             FilledButton(
               onPressed: () async {
+                if (saving) return;
+
                 final parsed = parseCents(controller.text);
                 if (parsed == null) {
                   setDialogState(() {
@@ -159,15 +160,29 @@ class _HomePageState extends State<HomePage> {
                   });
                   return;
                 }
-                await widget.store.setBudgetCents(
-                  _selectedMonth.year,
-                  _selectedMonth.month,
-                  parsed,
-                );
-                if (!ctx.mounted) return;
-                Navigator.pop(ctx);
+
+                setDialogState(() {
+                  saving = true;
+                  errorText = null;
+                });
+
+                try {
+                  await widget.store.setBudgetCents(
+                    _selectedMonth.year,
+                    _selectedMonth.month,
+                    parsed,
+                  );
+                  if (!ctx.mounted) return;
+                  Navigator.pop(ctx);
+                } catch (_) {
+                  if (!ctx.mounted) return;
+                  setDialogState(() {
+                    saving = false;
+                    errorText = 'No se pudo guardar el presupuesto. Inténtalo de nuevo.';
+                  });
+                }
               },
-              child: const Text('Guardar'),
+              child: Text(saving ? 'Guardando...' : 'Guardar'),
             ),
           ],
         ),
@@ -498,7 +513,7 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mis finanzas'),
+        title: const Text('Banco Guzman Movil'),
         actions: [
           IconButton(
             icon: const Icon(Icons.folder_open),
@@ -556,7 +571,10 @@ class _HomePageState extends State<HomePage> {
         destinations: const [
           NavigationDestination(icon: Icon(Icons.home), label: 'Inicio'),
           NavigationDestination(icon: Icon(Icons.list), label: 'Historial'),
-          NavigationDestination(icon: Icon(Icons.savings), label: 'Presupuesto'),
+          NavigationDestination(
+            icon: Icon(Icons.savings),
+            label: 'Presupuesto',
+          ),
           NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Reportes'),
         ],
       ),

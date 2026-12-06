@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+
 import 'home.dart';
 import 'store.dart';
 
@@ -25,7 +26,7 @@ class MisFinanzasApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Mis finanzas',
+      title: 'Banco Guzman Movil',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.teal),
         useMaterial3: true,
