@@ -17,8 +17,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _tabIndex = 0;
   DateTime _selectedMonth = DateTime(DateTime.now().year, DateTime.now().month);
-  late final Listenable _movementsListenable;
-  late final Listenable _settingsListenable;
+  late final Listenable _storeListenable;
 
   // Estado temporal del historial
   String _searchQuery = '';
@@ -28,8 +27,10 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    _movementsListenable = widget.store.movementsBox.listenable();
-    _settingsListenable = widget.store.settingsBox.listenable();
+    _storeListenable = Listenable.merge([
+      widget.store.movementsBox.listenable(),
+      widget.store.settingsBox.listenable(),
+    ]);
   }
 
   void _changeMonth(int deltaMonths) {
@@ -552,18 +553,13 @@ class _HomePageState extends State<HomePage> {
           ),
           Expanded(
             child: ListenableBuilder(
-              listenable: _movementsListenable,
+              listenable: _storeListenable,
               builder: (context, _) {
-                return ListenableBuilder(
-                  listenable: _settingsListenable,
-                  builder: (context, _) {
-                    final allMovements = widget.store.getAllMovements();
-                    if (_tabIndex == 0) return _buildInicio(allMovements);
-                    if (_tabIndex == 1) return _buildHistorial(allMovements);
-                    if (_tabIndex == 2) return _buildPresupuesto(allMovements);
-                    return _buildReportes(allMovements);
-                  },
-                );
+                final allMovements = widget.store.getAllMovements();
+                if (_tabIndex == 0) return _buildInicio(allMovements);
+                if (_tabIndex == 1) return _buildHistorial(allMovements);
+                if (_tabIndex == 2) return _buildPresupuesto(allMovements);
+                return _buildReportes(allMovements);
               },
             ),
           ),
