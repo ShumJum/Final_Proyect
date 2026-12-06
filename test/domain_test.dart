@@ -3,6 +3,7 @@ import 'package:final_proyect/domain.dart';
 
 void main() {
   test('parseCents valida cantidades en USD sin double ni miles', () {
+    expect(parseCents('2400'), 240000);
     expect(parseCents('12.35'), 1235);
     expect(parseCents('12,50'), 1250);
     expect(parseCents('-5'), isNull);
