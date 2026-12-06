@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
 import 'domain.dart';
+import 'home_dialogs.dart';
 import 'movement_form.dart';
 import 'store.dart';
 
@@ -85,121 +86,22 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _showAddCategoryDialog() async {
-    final controller = TextEditingController();
-    String? errorText;
-
     await showDialog<void>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text('Nueva categoría'),
-          content: TextField(
-            controller: controller,
-            decoration: InputDecoration(
-              labelText: 'Nombre',
-              errorText: errorText,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: () async {
-                try {
-                  await widget.store.addCategory(controller.text);
-                  if (!ctx.mounted) return;
-                  Navigator.pop(ctx);
-                } catch (e) {
-                  setDialogState(() {
-                    errorText = e.toString().replaceFirst(
-                      'Invalid argument(s): ',
-                      '',
-                    );
-                  });
-                }
-              },
-              child: const Text('Agregar'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => AddCategoryDialog(store: widget.store),
     );
-
-    controller.dispose();
   }
 
   Future<void> _showBudgetDialog(int? currentBudgetCents) async {
-    final controller = TextEditingController(
-      text: currentBudgetCents != null
-          ? '${currentBudgetCents ~/ 100}.${(currentBudgetCents % 100).toString().padLeft(2, '0')}'
-          : '',
-    );
-    String? errorText;
-    bool saving = false;
-
     await showDialog<void>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setDialogState) => AlertDialog(
-          title: Text(
-            'Presupuesto ${monthKey(_selectedMonth.year, _selectedMonth.month)}',
-          ),
-          content: TextField(
-            controller: controller,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(
-              labelText: 'Límite mensual (USD)',
-              errorText: errorText,
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancelar'),
-            ),
-            FilledButton(
-              onPressed: () async {
-                if (saving) return;
-
-                final parsed = parseCents(controller.text);
-                if (parsed == null) {
-                  setDialogState(() {
-                    errorText = 'Ingresa un límite positivo válido.';
-                  });
-                  return;
-                }
-
-                setDialogState(() {
-                  saving = true;
-                  errorText = null;
-                });
-
-                try {
-                  await widget.store.setBudgetCents(
-                    _selectedMonth.year,
-                    _selectedMonth.month,
-                    parsed,
-                  );
-                  if (!ctx.mounted) return;
-                  Navigator.pop(ctx);
-                } catch (_) {
-                  if (!ctx.mounted) return;
-                  setDialogState(() {
-                    saving = false;
-                    errorText = 'No se pudo guardar el presupuesto. Inténtalo de nuevo.';
-                  });
-                }
-              },
-              child: Text(saving ? 'Guardando...' : 'Guardar'),
-            ),
-          ],
-        ),
+      builder: (_) => BudgetDialog(
+        store: widget.store,
+        year: _selectedMonth.year,
+        month: _selectedMonth.month,
+        currentBudgetCents: currentBudgetCents,
       ),
     );
-
-    controller.dispose();
   }
 
   Widget _movementTile(Movement item) {
